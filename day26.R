@@ -1,0 +1,61 @@
+## >>> GET & SAVE (details in the R guide) -------------------------
+## GET, git mode  -> run in the Console:
+##   download.file("https://raw.githubusercontent.com/isaaccloh/ECON377/main/377_2026/D26/D26_starter.R", "D26.R")
+## GET, easy mode -> copy this file from github.com/isaaccloh/ECON377 (377_2026/D26) into a new script
+## SAVE your work -> commit + push D26.R to your own econ377 repo (or upload it on github.com)
+## ----------------------------------------------------------------
+
+## ECN 377 - Day 26 STARTER  |  p-values; confidence intervals
+## ------------------------------------------------------------------
+## p-value = smallest alpha at which we reject H0.   Reject H0 if alpha > p.
+##   1. t = (beta-hat - a) / se      2. p = 2 * (1 - pt(abs(t), df = reg$df.residual))
+##   (for a = 0, R reports p: the Pr(>|t|) column, column 4)
+## 95% CI: confint(reg, level = 0.95).   a in the CI  =  fail to reject H0: beta = a (two-sided, 5%).
+## Fill each ______ and ANSWER, then upload to GitHub.
+## ------------------------------------------------------------------
+
+library(wooldridge)
+
+## ================= Part 1: p-values =========================
+## ---- H0: beta = 0: read p from the table (Example 4.3) ----
+data("gpa1")
+reg <- lm(colGPA ~ hsGPA + ACT + skipped, data = gpa1)
+s <- summary(reg)$coefficients
+s
+p_skipped <- s[4,4]   # p-value for skipped   (hint: s[row, column])
+p_ACT <- s[3,4]       # p-value for ACT
+## skipped: reject at 5%? at 1%?             ANSWER: REJECT
+## ACT: reject at 5%? at 1%?                 ANSWER: FTR
+
+
+## ---- H0: beta = 1: build p by hand (Example 4.4) ----
+data("campus")
+reg <- lm(log(crime) ~ log(enroll), data = campus)
+s <- summary(reg)$coefficients
+s
+t_enroll <- (s[2,1]-1)/s[2,2]    # t for H0: beta = 1
+p_enroll <- 2*(1-pt(abs(t_enroll), df = nrow(campus)- 1 - 1))    # two-sided p-value   (hint: 2 * (1 - pt(...)))
+2*(1-pt(abs(tval), df= n-k-1))
+## Reject at 5%? at 1%?                      ANSWER:Reject at 5%, FTR at 1%
+
+## ================= Part 2: confidence intervals =============
+## ---- Example 4.5 again: hprice2 ----
+data("hprice2")
+reg <- lm(log(price) ~ log(nox) + log(dist) + rooms + stratio, data = hprice2)
+alpha = 0.05
+
+ci <- confint(reg, level = 1 -alpha)           # 95% CI for every coefficient   (hint: confint(reg, level = ...))
+ci
+## Is -1 inside the log(nox) CI? Reject H0: beta = -1 at 5%?   ANSWER: FTR
+## Is 0 inside? Reject H0: beta = 0 at 5%?                     ANSWER: REJECT
+
+## ================= PROBLEMS (your turn) =========================
+## (a) p = 0.03 for H0: beta = 0. Reject at 0.05? at 0.01?     ANSWER:
+
+## beta-hat = 0.30, se = 0.10, use c = 1.96 for a 95% CI
+bhat <- 0.30
+se <- 0.10
+c <- 1.96
+lower <- ______   # (b) lower bound
+upper <- ______   # (b) upper bound
+## (c) Reject H0: beta = 0 at 5%?  H0: beta = 0.2?  H0: beta = 0.6?   ANSWER:
