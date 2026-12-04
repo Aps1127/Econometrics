@@ -22,6 +22,39 @@
 ####################################################################################################
 ####################################################################################################
 
+
+##########################################################################
+##  t-TEST CARD  -  paste into R, change the 5 INPUT lines, run the whole thing
+##########################################################################
+
+bhat  <- 1.32    # INPUT: the estimate (the coefficient)
+se    <- 0.14    # INPUT: its standard error
+a     <- 1       # INPUT: the number after "H0: beta =" (almost always 0)   <- NOT alpha
+alpha <- 0.05    # INPUT: the significance level (5% = 0.05, 1% = 0.01; none given -> 0.05)
+df    <- 88      # INPUT: degrees of freedom = n - K - 1  (real data: reg$df.residual)
+
+## LINE 1: the t-statistic = how many standard errors the estimate is from the H0 number
+t <- (bhat - a) / se
+t
+
+## LINE 2: the critical value c = how far out t must be to reject H0. Pick the one that matches H1:
+c_two   <- qt(1 - alpha / 2, df)   # H1 says "!=" (any effect / either direction)
+c_right <- qt(1 - alpha, df)       # H1 says ">"  (increases / positive)
+c_left  <- qt(alpha, df)           # H1 says "<"  (reduces / negative)  -> this c is NEGATIVE
+c(c_two = c_two, c_right = c_right, c_left = c_left)
+
+## DECISION: TRUE = REJECT H0, FALSE = fail to reject H0
+c(reject_if_H1_is_not_equal = abs(t) > c_two,     # compare t without its sign
+  reject_if_H1_is_greater   = t > c_right,        # a negative t can never reject here
+  reject_if_H1_is_less      = t < c_left)         # a positive t can never reject here
+
+## LINE 3: the two-sided p-value = how unlikely a t this far out is if H0 were true
+p <- 2 * (1 - pt(abs(t), df))
+p
+c(reject_at_10pct = p < 0.10, reject_at_5pct = p < 0.05, reject_at_1pct = p < 0.01)   # reject when p < alpha
+
+## (real data, H0: beta = 0 only: R already prints this p in the Pr(>|t|) column of summary(reg))
+
 ##########################################################################
 ##  EXAM 3 (FINAL, Chapter 4) - EVERYTHING SCRIPT
 ##  PART 0 = master blocks (print EVERYTHING for a test at once)
@@ -71,7 +104,7 @@ t <- (s[v, "Estimate"] - a) / s[v, "Std. Error"]
 c(df = df, n_used = nobs(reg), estimate = s[v, "Estimate"], se = s[v, "Std. Error"],
   t_for_H0_a = t, p_two_sided = 2 * (1 - pt(abs(t), df)), p_right = 1 - pt(t, df), p_left = pt(t, df))
 round(sapply(c(0.10, 0.05, 0.01), function(al) c(alpha = al, c_right = qt(1 - al, df), c_left = qt(al, df), c_two = qt(1 - al / 2, df),
-  reject_greater = t > qt(1 - al, df), reject_less = t < qt(al, df), reject_two = abs(t) > qt(1 - al / 2, df))), 4)
+                                                 reject_greater = t > qt(1 - al, df), reject_less = t < qt(al, df), reject_two = abs(t) > qt(1 - al / 2, df))), 4)
 rbind(CI_90 = confint(reg, level = 0.90)[v, ], CI_95 = confint(reg, level = 0.95)[v, ], CI_99 = confint(reg, level = 0.99)[v, ])
 # check: t_for_H0_a -0.95, p_two_sided 0.35, CI_95 lower 0.09
 
@@ -139,9 +172,9 @@ qt(1 - alpha / 2, df)                    # check: 2.04    (1% level, df 21 -> 2.
 # You test H0: Bj = 0 with a t-statistic and df (or a given c). What do you conclude?  -> prints all three alternatives at 5% AND 1%
 t <- -1.80; df <- 60                     # INPUT the t-statistic (with its sign) and df
 for (alpha in c(0.05, 0.01)) print(c(alpha = alpha,
-  H1_greater = if (t > qt(1 - alpha, df)) "REJECT" else "fail to reject",
-  H1_less    = if (t < qt(alpha, df)) "REJECT" else "fail to reject",
-  H1_twosided = if (abs(t) > qt(1 - alpha / 2, df)) "REJECT" else "fail to reject"))
+                                     H1_greater = if (t > qt(1 - alpha, df)) "REJECT" else "fail to reject",
+                                     H1_less    = if (t < qt(alpha, df)) "REJECT" else "fail to reject",
+                                     H1_twosided = if (abs(t) > qt(1 - alpha / 2, df)) "REJECT" else "fail to reject"))
 # check (t = -1.80, df = 60, 5%): greater: fail | less: REJECT | two-sided: fail
 #   -> "Reject H0 against H1: Bj < 0, but fail to reject against H1: Bj != 0"
 
